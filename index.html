@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>我的英文單字卡</title>
+    <style>
+        :root {
+            --primary-color: #4a90e2;
+            --bg-color: #f5f7fa;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            margin: 0;
+        }
+
+        .container {
+            text-align: center;
+            width: 90%;
+            max-width: 500px;
+        }
+
+        /* 閃卡容器 */
+        .card-container {
+            perspective: 1000px;
+            width: 100%;
+            height: 300px;
+            cursor: pointer;
+            margin-bottom: 20px;
+        }
+
+        .card {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            border-radius: 15px;
+        }
+
+        .card.is-flipped {
+            transform: rotateY(180deg);
+        }
+
+        .card-face {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            border-radius: 15px;
+            background: white;
+            font-size: 2rem;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        .card-back {
+            background: var(--primary-color);
+            color: white;
+            transform: rotateY(180deg);
+        }
+
+        .pronunciation {
+            font-size: 1.2rem;
+            color: #666;
+            margin-top: 10px;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+        }
+
+        button {
+            padding: 10px 25px;
+            font-size: 1rem;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: 0.3s;
+            background-color: #fff;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        button:hover {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        .progress {
+            margin-top: 20px;
+            color: #888;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>🚀 英文單字挑戰</h2>
+    
+    <div class="card-container" onclick="flipCard()">
+        <div class="card" id="card">
+            <div class="card-face card-front">
+                <div id="word-en">Loading...</div>
+                <div class="pronunciation" id="word-phonetic">/ /</div>
+            </div>
+            <div class="card-face card-back">
+                <div id="word-zh">載入中...</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="btn-group">
+        <button onclick="prevWord()">上一個</button>
+        <button onclick="nextWord()" style="background-color: var(--primary-color); color: white;">下一個</button>
+    </div>
+
+    <div class="progress" id="progress">進度：0 / 0</div>
+</div>
+
+<script>
+    // 單字庫：你可以隨時在這裡增加新的單字
+    const vocabulary = [
+        { en: "Persistent", zh: "堅持不懈的 / 持續的", phonetic: "/pərˈsɪstənt/" },
+        { en: "Ambiguous", zh: "含糊不清的 / 模稜兩可的", phonetic: "/æmˈbɪɡjuəs/" },
+        { en: "Sustain", zh: "維持 / 支撐", phonetic: "/səˈsteɪn/" },
+        { en: "Enthusiastic", zh: "熱情的 / 熱心的", phonetic: "/ɪnˌθuːziˈæstɪk/" },
+        { en: "Incentive", zh: "動機 / 激勵", phonetic: "/ɪnˈsentɪv/" }
+    ];
+
+    let currentIndex = 0;
+    const card = document.getElementById('card');
+    const wordEn = document.getElementById('word-en');
+    const wordZh = document.getElementById('word-zh');
+    const wordPhonetic = document.getElementById('word-phonetic');
+    const progressText = document.getElementById('progress');
+
+    // 初始化顯示
+    function updateCard() {
+        card.classList.remove('is-flipped'); // 切換單字時先翻回正面
+        setTimeout(() => {
+            wordEn.textContent = vocabulary[currentIndex].en;
+            wordZh.textContent = vocabulary[currentIndex].zh;
+            wordPhonetic.textContent = vocabulary[currentIndex].phonetic;
+            progressText.textContent = `進度：${currentIndex + 1} / ${vocabulary.length}`;
+        }, 150);
+    }
+
+    // 翻面功能
+    function flipCard() {
+        card.classList.toggle('is-flipped');
+    }
+
+    // 下一個單字
+    function nextWord() {
+        currentIndex = (currentIndex + 1) % vocabulary.length;
+        updateCard();
+    }
+
+    // 上一個單字
+    function prevWord() {
+        currentIndex = (currentIndex - 1 + vocabulary.length) % vocabulary.length;
+        updateCard();
+    }
+
+    // 初始載入
+    updateCard();
+</script>
+
+</body>
+</html>
